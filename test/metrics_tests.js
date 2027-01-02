@@ -213,6 +213,15 @@ describe('Histogram', function() {
         f.should.have.nested.deep.property('[9].points', [[ h.timestamp, 99 ]]);
     });
 
+    it('should report low percentiles when there are few samples', function() {
+        const h = new metrics.Histogram('hist', [], 'myhost', { aggregates: [], percentiles: [0.1] });
+        h.addPoint(5);
+        const f = h.flush();
+
+        f.should.have.nested.property('[0].metric', 'hist.10percentile');
+        f.should.have.nested.deep.property('[0].points', [[ h.timestamp, 5 ]]);
+    });
+
     it('should use custom percentiles and aggregates', function() {
         const aggregates = ['avg'];
         const percentiles = [0.85];
